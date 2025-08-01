@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="theme-color" content="#383838">
+		<title>ChromeOS HWID-inator</title>
+		<meta name="description" content="Generate random valid HWIDs for ChromeOS">
+		<meta name="og:title" content="ChromeOS HWID-inator">
+		<meta name="og:description" content="Generate random valid HWIDs for ChromeOS">
+		<meta name="og:type" content="website">
+		<meta name="og:url" content="https://binbashbanana.github.io/croshwidinator/">
+		<link rel="canonical" href="https://binbashbanana.github.io/croshwidinator/">
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Cousine&display=swap" rel="stylesheet">
+		<!-- <link href="https://fonts.googleapis.com/css2?family=Noto+Sans&display=swap" rel="stylesheet"> -->
+		<base target="_blank">
+		<style>
+			body {
+				font-family: sans-serif;
+				background-color: #282828;
+				color: #f0f0f0;
+				position: absolute;
+				width: calc(100vw - 20px);
+				height: calc(100vh - 20px);
+				left: 0px;
+				top: 0px;
+				margin: 0px;
+				padding: 10px;
+				overflow: hidden;
+				display: flex;
+				gap: 10px;
+			}
+			
+			a {
+				color: #3ec3f0;
+			}
+			
+			p {
+				font-size: 12pt;
+				line-height: 26px;
+			}
+			
+			.biggertext {
+				font-size: 14pt;
+			}
+			
+			.codeinline {
+				font-family: monospace;
+				background-color: rgba(200, 200, 200, 0.1);
+				border-radius: 4px;
+				padding: 2px 6px;
+			}
+			
+			code {
+				font-family: monospace;
+				background-color: rgba(200, 200, 200, 0.1);
+				border-radius: 6px;
+				padding: 8px 16px;
+				margin: 5px 10px 5px 0px;
+				display: block;
+				white-space: pre;
+				overflow-x: auto;
+			}
+			
+			.title {
+				position: absolute;
+				left: 0px;
+				top: 0px;
+				height: 40px;
+				line-height: 40px;
+				margin: 20px 10px;
+			}
+			
+			.column {
+				overflow: auto;
+				overflow-wrap: break-word;
+				min-width: 40vw;
+				max-width: 60vw;
+			}
+			
+			.column:first-of-type {
+				margin-top: 80px;
+			}
+			
+			#changeeventtarget h2:first-of-type {
+				margin: 0px 0px 16px 0px;
+			}
+			
+			body[data-fancybg="inator"] {
+				background-image: url(inator.webp);
+				background-attachment: fixed;
+				background-size: 100% 100%;
+			}
+			
+			.checkboxparent label {
+				display: block;
+				margin: 6px;
+			}
+			
+			.checkboxparent input {
+				vertical-align: baseline;
+				margin-right: 6px;
+			}
+			
+			#inputerror {
+				color: #ff8080;
+				max-width: 400px;
+				white-space: pre-wrap;
+			}
+			
+			#inputwarning {
+				color: #fff080;
+				max-width: 400px;
+				white-space: pre-wrap;
+			}
+			
+			#inputsuccess {
+				color: #80ff80;
+				max-width: 400px;
+				white-space: pre-wrap;
+			}
+			
+			.bottomline {
+				margin-bottom: 0px;
+			}
+			
+			#hwidenter {
+				display: block;
+				padding: 4px 8px;
+				font-size: 14pt;
+				width: 400px;
+				max-width: 100%;
+				box-sizing: border-box;
+				margin-left: 1px;
+				font-family: "Cousine", monospace;
+			}
+			
+			#hwidout {
+				display: block;
+				background-color: rgba(200, 200, 200, 0.1);
+				border-radius: 4px;
+				padding: 2px 6px;
+				font-size: 14pt;
+				width: max-content;
+				max-width: 100%;
+				box-sizing: border-box;
+				white-space: pre-wrap;
+				margin-left: 1px;
+				font-family: "Cousine", monospace;
+			}
+			
+			#segmentcount {
+				width: 40px;
+			}
+			
+			#outwhole {
+				display: none;
+			}
+			
+			#copybutton {
+				display: block;
+				margin: 5px 1px;
+			}
+			
+			@media only screen and (max-width: 720px) {
+				body {
+					flex-direction: column;
+					overflow: hidden auto;
+				}
+				
+				.column {
+					max-width: none;
+					overflow: initial;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<h1 class="title">ChromeOS HWID-inator</h1>
+		<div class="column">
+			<div id="changeeventtarget">
+				<h2>Mode select</h2>
+				<div class="checkboxparent" id="modeselect">
+					<label><input type="radio" name="modeselect" value="completerandom" checked>Create full HWID from base (random)</label>
+					<label><input type="radio" name="modeselect" value="completezero">Create full HWID from base (zeros)</label>
+					<label><input type="radio" name="modeselect" value="verify">Verify full HWID</label>
+				</div>
+				<h2>HWID type</h2>
+				<div class="checkboxparent" id="hwidtypeselect">
+					<label><input type="radio" name="hwidtypeselect" value="v2">v2</label>
+					<label><input type="radio" name="hwidtypeselect" value="exceptional">Exceptional</label>
+					<label><input type="radio" name="hwidtypeselect" value="v3" checked>v3</label>
+				</div>
+				<br>
+				HWID v3 and Exceptional only: segment count: <input type="number" id="segmentcount" min="1" max="20" value="5">
+			</div>
+			<h2>Enter HWID</h2>
+			<input type="text" id="hwidenter">
+			<p id="inputerror"></p>
+			<p id="inputwarning"></p>
+			<p id="inputsuccess"></p>
+			<div id="outwhole">
+				<h2>Checked HWID:</h2>
+				<span id="hwidout"></span>
+				<input type="button" id="copybutton" value="Copy to clipboard">
+			</div>
+		</div>
+		<div class="column">
+			<h2>What's in a HWID?</h2>
+			<p>
+				A ChromeOS Hardware ID (HWID) is composed of the device's board name as well as (usually)
+				an encoded string of components installed in the device (A "Bill of Materials" or BOM).
+				Hardware IDs are set during factory installation and are stored in the GBB (Google Binary Block)
+				region of the flash chip. The GBB is in the read-only region, so firmware write-protect must be
+				disabled before modifying it. The HWID is used by Google services such as for determining which
+				ChromeOS update a device should receive.
+			</p>
+			<br>
+			<h2>What does this tool do?</h2>
+			<p>
+				This tool currently can only generate random or empty HWIDs, which do not reflect the components installed on
+				the device. It may be useful if the original HWID was lost. <i>Please note that setting a HWID generated
+				by this tool may have unintended side effects such as not being able to receive automatic updates!</i>
+			</p>
+			<br>
+			<h2>What do the different types mean?</h2>
+			<h3>HWID v2</h3>
+			<p>
+				This is the original HWID format (I don't know what happened to v1.) It is currently used as a
+				placeholder HWID in firmware images from <span class="codeinline">chromeos-firmwareupdate</span>, as well as for some of the first few
+				ChromeOS devices (mario, alex, zgb, snow (daisy), butterfly, link, lumpy, parrot, stout, stumpy).
+				<br>
+				Format typically looks like <span class="codeinline">BOARD BOM VARIANT-VOLATILE CHECKSUM</span> where
+				<span class="codeinline">BOARD</span> is the board name,
+				<span class="codeinline">BOM</span> is an additional code word,
+				<span class="codeinline">VARIANT</span> and <span class="codeinline">VOLATILE</span> are at least one letter, and
+				<span class="codeinline">CHECKSUM</span> is the last 4 decimal digits of the CRC32 of the preceding data
+				(not including the space directly before it).
+				<br>
+				This format only <i>requires</i> some data and then a checksum after it.
+				<br>
+				Regex format:
+				<code>^([\\s\\S]*) (\\d{4})$</code>
+				A list of v2 HWIDs can be found <a href="https://github.com/BinBashBanana/croshwidinator/blob/main/hwid_v2.txt">here</a>.
+			</p>
+			<h3>Exceptional HWIDs</h3>
+			<p>
+				<span class="codeinline">FALCO A</span> and <span class="codeinline">SPRING [ABCD]</span> used this format.
+				Format looks like <span class="codeinline">BOARD BOM</span> where
+				<span class="codeinline">BOARD</span> is the board name, and
+				<span class="codeinline">BOM</span> is a base32-encoded string of data, where the last 2 are the 10 least significant
+				bits of the CRC32 of the preceding data, separated every 4 letters by a dash.
+				<br>
+				Regex format:
+				<code>^([A-Z0-9]+) ([A-Z2-7]{2,4}|(?:[A-Z2-7]{4}-)+[A-Z2-7]{1,4})$</code>
+				Examples:
+				<code>FALCO APOM-3
+FALCO AAAF-FYFI
+SPRING A7N3-BJKQ-E
+SPRING BABB-XY6
+SPRING CIVY-F7ZL-U4
+SPRING DADC-AI2D</code>
+			</p>
+			<h3>HWID v3</h3>
+			<p>
+				This is the current HWID format used by all ChromeOS devices that don't use either of the above formats.
+				Format looks like <span class="codeinline">BOARD[-RLZ] [CONFIGLESS] BOM</span> where
+				<span class="codeinline">BOARD</span> is the board name,
+				<span class="codeinline">[-RLZ]</span> is the additional 4-letter brand code present on post-2019 boards,
+				<span class="codeinline">[CONFIGLESS]</span> is a string of hex characters separated by dashes (currently only
+				known to be used by <span class="codeinline">SARIEN</span> and <span class="codeinline">ARCADA</span>), and
+				<span class="codeinline">BOM</span> is data encoded in a string of triplets separated by dashes. The first and third character
+				of each triplet is base32, and the middle character is base8 (for a total of 13 bits per triplet).
+				The last 2 characters of the last triplet are the 8 least significant bits of the CRC32 of the preceding data
+				(dashes removed from BOM for CRC).
+				<br>
+				Note: For best results, at least 3 segments should be present.
+				<br>
+				Regex format:
+				<code>^[-A-Z0-9]+(?: (?:[0-9A-F]+-)+[0-9A-F]+)? (?:[A-Z2-7][2-9][A-Z2-7]-)*[A-Z2-7][2-9][A-Z2-7]$</code>
+				Examples:
+				<code>FALCO D2B-D2Q-H7A-A25
+SPRING G9D-D3C-A92
+PHASER360 D5B-W94-J5N-I6F-54R-75T-U4H
+DELBIN-XHVI D9L-C4R-B95-H9Y-64Z
+SARIEN-MCOO 0-20-1DC-180 B2B-A6J-23P-43A-B2L-A7I</code>
+			</p>
+			<h3>Alphabets</h3>
+			<p>
+				Base32: <span class="codeinline">ABCDEFGHIJKLMNOPQRSTUVWXYZ234567</span><br>
+				Base8: <span class="codeinline">23456789</span>
+			</p>
+			<br>
+			<h2>How do I set my HWID?</h2>
+			<p>
+				You must first <a href="https://docs.mrchromebox.tech/docs/firmware/wp/disabling.html">disable firmware write protection</a>.
+			<p>
+			<p>
+				<i>Note that the following commands must be run as root.</i><br>
+				On modern versions of ChromeOS, you can use the <span class="codeinline">futility</span> tool to
+				set the HWID, for example:
+				<code>futility gbb -s --flash --hwid="MY NEW HWID 9357"</code>
+				On older versions, you must manually read and write the GBB region:
+				<code>cd /tmp
+flashrom -r -i GBB:gbb.bin
+gbb_utility -s --hwid="MY NEW HWID 9357" gbb.bin
+flashrom -w -i GBB:gbb.bin</code>
+				<br>
+				Your HWID can be seen at the bottom of the recovery screen and developer mode boot screens.
+				Note that on newer devices, the HWID is truncated, and you must press TAB to see the whole thing.
+			</p>
+			<br>
+			<h2>Links</h2>
+			<p class="biggertext">
+				<a href="https://github.com/BinBashBanana/croshwidinator">GitHub</a>
+				<br>
+				<a href="https://binbashbanana.github.io/gbbflaginator/">GBB flag-inator</a>
+			</p>
+			<p class="bottomline">Website made by OlyB</p>
+		</div>
+		<script>
+			// adapted from https://chromium.googlesource.com/chromium/src/+/HEAD/chrome/browser/ash/login/hwid_checker.cc
+			const base8_alphabet = "23456789";
+			const base32_alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+			const matchHWIDv2 = /^([\s\S]*) (\d{4})$/;
+			const matchHWIDv2Model = /[\s\S]+/;
+			const matchHWIDv2Partial = /([\s\S]+)()/; // component treated as empty
+			const matchHWIDExceptional = /^([A-Z0-9]+) ([A-Z2-7]{2,4}|(?:[A-Z2-7]{4}-)+[A-Z2-7]{1,4})$/;
+			const matchHWIDExceptionalPartial = /^([A-Z0-9]+)(?: ((?:[A-Z2-7]{4}-)*[A-Z2-7]{0,4}))?$/;
+			const matchHWIDExceptionalModel = /^[A-Z0-9]+$/;
+			const matchHWIDExceptionalSpecificModel = /^(SPRING [A-D])|(FALCO A)/;
+			const matchHWIDExceptionalComponent = /^(?:[A-Z2-7]{4}-)*[A-Z2-7]{1,4}$/;
+			const matchHWIDv3 = /^[-A-Z0-9]+(?: (?:[0-9A-F]+-)+[0-9A-F]+)? (?:[A-Z2-7][2-9][A-Z2-7]-)*[A-Z2-7][2-9][A-Z2-7]$/;
+			//const matchHWIDv3 = /^([-A-Z0-9]+(?: (?:[0-9A-F]+-)+[0-9A-F]+)??)(?: ((?:[A-Z2-7][2-9][A-Z2-7]-)*[A-Z2-7][2-9][A-Z2-7]))$/; // might use this later
+			const matchHWIDv3Partial = /^([-A-Z0-9]+(?: (?:[0-9A-F]+-)+[0-9A-F]+)??)(?: ((?:[A-Z2-7][2-9][A-Z2-7]-)*(?:[A-Z2-7](?:[2-9](?:[A-Z2-7])?)?)?))?$/;
+			const matchHWIDv3Model = /^[-A-Z0-9]+$/;
+			const matchHWIDv3Configless = /^(?:[0-9A-F]+-)+[0-9A-F]+$/;
+			const matchHWIDv3Component = /^(?:[A-Z2-7][2-9][A-Z2-7]-)*[A-Z2-7][2-9][A-Z2-7]$/;
+			// adapted from https://stackoverflow.com/a/18639999
+			var crcTable = Array(256);
+			for (var n = 0; n < 256; n++) {
+				var c = n;
+				for (var k = 0; k < 8; k++) {
+					c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+				}
+				crcTable[n] = c;
+			}
+			function crc32(str) {
+				var crc = 0 ^ (-1);
+				for (var i = 0; i < str.length; i++) {
+					crc = (crc >>> 8) ^ crcTable[(crc ^ str.charCodeAt(i)) & 0xFF];
+				}
+				return (crc ^ (-1)) >>> 0;
+			}
+			
+			function checksumHWIDv2(str) {
+				return (crc32(str) % 10000).toString().padStart(4, "0");
+			}
+			
+			function checksumHWIDExceptional(str) {
+				var crc = crc32(str);
+				return base32_alphabet[(crc >> 5) & 0x1f] + base32_alphabet[crc & 0x1f];
+			}
+			
+			function checksumHWIDv3(str) {
+				var crc = crc32(str);
+				return base8_alphabet[(crc >> 5) & 0x7] + base32_alphabet[crc & 0x1f];
+			}
+			
+			function insertStringEvery(orig, insert, every) {
+				var str = "";
+				for (var i = 0; i < orig.length; i++) {
+					str += orig.charAt(i);
+					if (!((i + 1) % every) && i != orig.length - 1) str += insert;
+				}
+				return str;
+			}
+			
+			// min inclusive, max exclusive
+			function randIntRange(min, max) {
+				return Math.floor(Math.random() * (max - min) + min);
+			}
+			
+			function rand_32x4() {
+				var str = "";
+				for (var i = 0; i < 4; i++) {
+					str += base32_alphabet.charAt(randIntRange(0, 32));
+				}
+				return str;
+			}
+			
+			function rand_32_8_32() {
+				var str = "";
+				str += base32_alphabet.charAt(randIntRange(0, 32));
+				str += base8_alphabet.charAt(randIntRange(0, 8));
+				str += base32_alphabet.charAt(randIntRange(0, 32));
+				return str;
+			}
+			
+			function genComponentHWIDv2(segments, random) {
+				return "0000"; // this will change anyway
+			}
+			
+			function genComponentHWIDExceptional(segments, random) {
+				var arr = [];
+				for (var i = 0; i < segments; i++) {
+					arr.push(random ? rand_32x4() : "AAAA");
+				}
+				return arr.join("-");
+			}
+			
+			function genComponentHWIDv3(segments, random) {
+				var arr = [];
+				for (var i = 0; i < segments; i++) {
+					arr.push(random ? rand_32_8_32() : "A2A");
+				}
+				return arr.join("-");
+			}
+			
+			function verifyHWIDv2(hwid, insertStop) {
+				var match = hwid.match(matchHWIDv2);
+				if (!match) return;
+				return match[1] + " " + checksumHWIDv2(match[1]);
+			}
+			
+			function verifyHWIDExceptional(hwid, insertStop) {
+				var match = hwid.match(matchHWIDExceptional);
+				if (!match || match[2].length < 2) return;
+				var base = match[1] + " ";
+				var component = match[2].replaceAll("-", "").slice(0, -2);
+				if (insertStop && component.slice(-1) == "A") component = component.slice(0, -1) + "B";
+				return base + insertStringEvery(component + checksumHWIDExceptional(base + component), "-", 4);
+			}
+			
+			function verifyHWIDv3(hwid, insertStop) {
+				var parts = hwid.split(" ");
+				var component_index;
+				if (parts.length == 2) {
+					if (!matchHWIDv3Model.test(parts[0])) return;
+					if (!matchHWIDv3Component.test(parts[1])) return;
+					component_index = 1;
+				} else if (parts.length == 3) {
+					if (!matchHWIDv3Model.test(parts[0])) return;
+					if (!matchHWIDv3Configless.test(parts[1])) return;
+					if (!matchHWIDv3Component.test(parts[2])) return;
+					component_index = 2;
+				} else {
+					return;
+				}
+				parts[component_index] = parts[component_index].replaceAll("-", "").slice(0, -2);
+				if (insertStop && parts[component_index].slice(-1) == "A") parts[component_index] = parts[component_index].slice(0, -1) + "B";
+				parts[component_index] = insertStringEvery(parts[component_index] + checksumHWIDv3(parts.join(" ")), "-", 3);
+				return parts.join(" ");
+			}
+			
+			// complete a partially complete hwid (type: string, hwid: string, segments: number, random: boolean): string
+			function completeHWID(type, hwid, segments, random) {
+				if (!hwidTypes[type]) return;
+				var match = hwid.match(hwidTypes[type].partialRegex);
+				var oldComponent = match[2] || "";
+				var newComponent = hwidTypes[type].genComponent(segments, random);
+				return hwidTypes[type].verify(match[1] + " " + (
+					oldComponent.length > newComponent.length ? oldComponent.substring(0, newComponent.length) : oldComponent + newComponent.substring(oldComponent.length)
+				), true);
+			}
+			
+			function updateBackground(e) {
+				if (e.ctrlKey && e.code == "KeyI") {
+					e.preventDefault();
+					if (document.body.dataset.fancybg) {
+						document.body.dataset.fancybg = "";
+					} else {
+						document.body.dataset.fancybg = "inator";
+					}
+				}
+			}
+			document.addEventListener("keydown", updateBackground, false);
+			
+			const hwidTypes = {
+				"v2": {
+					baseSample: "PARROT",
+					fullSample: "PARROT NENE A-C 4203",
+					baseRegex: matchHWIDv2Model,        // base only
+					partialRegex: matchHWIDv2Partial,   // at least the base, could be complete too
+					fullRegex: matchHWIDv2,             // complete, syntaxically correct HWID
+					genComponent: genComponentHWIDv2,   // generate random component (segments: number, random: boolean): string
+					checksum: checksumHWIDv2,           // generate checksum characters (str: string): string
+					verify: verifyHWIDv2                // check that HWID is valid, replace checksum as needed (hwid: string, insertStop: boolean): string
+				},
+				"exceptional": {
+					baseSample: "FALCO A",
+					fullSample: "FALCO APOM-3",
+					baseRegex: matchHWIDExceptionalModel,
+					partialRegex: matchHWIDExceptionalPartial,
+					fullRegex: matchHWIDExceptional,
+					genComponent: genComponentHWIDExceptional,
+					checksum: checksumHWIDExceptional,
+					verify: verifyHWIDExceptional
+				},
+				"v3": {
+					baseSample: "GRABBITER",
+					fullSample: "GRABBITER D3E-Z6K-H6C-54I-M3D",
+					baseRegex: matchHWIDv3Model,
+					partialRegex: matchHWIDv3Partial,
+					fullRegex: matchHWIDv3,
+					genComponent: genComponentHWIDv3,
+					checksum: checksumHWIDv3,
+					verify: verifyHWIDv3
+				}
+			};
+			const changeEventTarget = document.getElementById("changeeventtarget");
+			const hwidEnter = document.getElementById("hwidenter");
+			const modeSelect = document.getElementById("modeselect");
+			const hwidTypeSelect = document.getElementById("hwidtypeselect");
+			const segmentCount = document.getElementById("segmentcount");
+			const hwidOut = document.getElementById("hwidout");
+			const outWhole = document.getElementById("outwhole");
+			const copyButton = document.getElementById("copybutton");
+			const inputError = document.getElementById("inputerror");
+			const inputWarning = document.getElementById("inputwarning");
+			const inputSuccess = document.getElementById("inputsuccess");
+			
+			let currentHwidEnter = "";
+			
+			function updateHWID() {
+				var hwid = hwidEnter.value;
+				var mode = modeSelect.querySelector(":checked").value;
+				var type = hwidTypeSelect.querySelector(":checked").value;
+				var regex = (mode == "verify") ? hwidTypes[type].fullRegex : hwidTypes[type].partialRegex;
+				var sample = (mode == "verify") ? hwidTypes[type].fullSample : hwidTypes[type].baseSample;
+				var segments = parseInt(segmentCount.value);
+				if (segments < 1) segments = segmentCount.value = 1;
+				if (segments > 20) segments = segmentCount.value = 20;
+				hwidEnter.placeholder = sample;
+				
+				inputError.textContent = "";
+				inputWarning.textContent = "";
+				inputSuccess.textContent = "";
+				
+				if (!hwid) {
+					outWhole.style.display = "none";
+					return;
+				}
+				if (!regex.test(hwid)) {
+					outWhole.style.display = "none";
+					inputError.textContent = "Error: malformed input (expected " + regex + ")";
+					return;
+				}
+				outWhole.style.display = "block";
+				
+				if (mode == "verify") {
+					var newHwid = hwidTypes[type].verify(hwid, false);
+					hwidOut.textContent = newHwid;
+					if (hwid == newHwid) inputSuccess.textContent = "Verified!";
+					else inputWarning.textContent = "Warning: CRC changed!\n";
+					if (type == "exceptional" && !matchHWIDExceptionalSpecificModel.test(newHwid))
+						inputWarning.textContent += "Warning: Unintended model! (expected " + matchHWIDExceptionalSpecificModel + ")";
+				} else {
+					hwidOut.textContent = completeHWID(type, hwid, segments, mode == "completerandom");
+				}
+			}
+			
+			changeEventTarget.addEventListener("change", updateHWID, false);
+			hwidEnter.addEventListener("keyup", function() {
+				if (hwidEnter.value == currentHwidEnter) return;
+				currentHwidEnter = hwidEnter.value;
+				updateHWID();
+			}, false);
+			window.addEventListener("load", function() {
+				window.setTimeout(updateHWID, 0);
+			}, false);
+			
+			copyButton.addEventListener("click", function() {
+				if (hwidOut.textContent) navigator.clipboard.writeText(hwidOut.textContent);
+			});
+		</script>
+	</body>
+</html>
